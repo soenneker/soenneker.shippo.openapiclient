@@ -2901,6 +2901,58 @@
         ]
       }
     },
+    "/orders/{orderId}/packingslip/": {
+      "get": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Retrieve a packing slip for an order",
+        "description": "Returns a link to a printable packing slip for an order. The slip lists the order\u0027s line items and addresses, and it follows your packing slip settings in the Shippo dashboard: layout, file type, whether prices show, and branding. The slip has one page per label on the order, or a single page if the order has no label yet.\n\nEach request creates a new file and a new link. Use the link within 24 hours (\u0060expires\u0060) and request a new one after that. Anyone who has the link can open the file, so share it only with people who should see the order\u0027s details.\n\nAn order ID that does not exist or belongs to another account returns a 400 error with \u0022Cannot find order\u0022, and so does a slip that cannot be generated. A malformed order ID returns an HTML 404 page instead of JSON.",
+        "operationId": "GetPackingSlip",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "description": "Object ID of the order",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.",
+            "$ref": "#/components/parameters/ShippoApiVersionHeader"
+          },
+          {
+            "description": "Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).",
+            "$ref": "#/components/parameters/ShippoAccountIdHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Packing slip",
+            "$ref": "#/components/responses/packingSlipResponse"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestResponseResponseError"
+                }
+              }
+            }
+          }
+        },
+        "x-codeSamples": [
+          {
+            "label": "cURL",
+            "lang": "cURL",
+            "source": "curl https://api.goshippo.com/orders/4f2bc588e4e5446cb3f9fdb7cd5e190b/packingslip/ \\\n-H \u0022Authorization: ShippoToken \u003CAPI_TOKEN\u003E\u0022"
+          }
+        ]
+      }
+    },
     "/parcel-templates": {
       "get": {
         "tags": [
@@ -8930,6 +8982,38 @@
             "items": {
               "$ref": "#/components/schemas/Order"
             }
+          }
+        }
+      },
+      "PackingSlip": {
+        "required": [
+          "created",
+          "expires",
+          "slip_url"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "string",
+            "description": "Date and time the link was created, without a UTC offset.",
+            "example": "2026-12-14T16:00:03.490996"
+          },
+          "expires": {
+            "type": "string",
+            "description": "Date and time until which to use the link (24 hours after \u0060created\u0060), without a UTC offset.",
+            "example": "2026-12-15T16:00:03.490998"
+          },
+          "slip_url": {
+            "type": "string",
+            "description": "Link to the packing slip file. The file type and layout follow your packing slip settings: a letter-size PDF by default, or a 4x6 or 4x8 PDF, PNG or ZPL file. With the PNG or ZPL settings the link can point to a ZIP file. Anyone who has the link can open the file. Request a new link after \u0060expires\u0060.",
+            "example": "https://deliver.goshippo.com/packingslip_002c28cb4c5661526c8c05f3f336a5ab.pdf"
+          },
+          "warning": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Problems found while making the slip. Present only when there is at least one."
           }
         }
       },
@@ -15830,6 +15914,16 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/Order"
+            }
+          }
+        }
+      },
+      "packingSlipResponse": {
+        "description": "Packing slip",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PackingSlip"
             }
           }
         }

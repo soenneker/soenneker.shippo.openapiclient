@@ -4,6 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Soenneker.Shippo.OpenApiClient.Models;
+using Soenneker.Shippo.OpenApiClient.Orders.Item.Packingslip;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,6 +18,11 @@ namespace Soenneker.Shippo.OpenApiClient.Orders.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithOrderItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The packingslip property</summary>
+        public global::Soenneker.Shippo.OpenApiClient.Orders.Item.Packingslip.PackingslipRequestBuilder Packingslip
+        {
+            get => new global::Soenneker.Shippo.OpenApiClient.Orders.Item.Packingslip.PackingslipRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Soenneker.Shippo.OpenApiClient.Orders.Item.WithOrderItemRequestBuilder"/> and sets the default values.
         /// </summary>

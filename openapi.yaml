@@ -10358,6 +10358,38 @@ paths:
                     }
                 }
             }
+  '/orders/{OrderId}/packingslip/':
+    get:
+      description: |-
+        Returns a link to a printable packing slip for an order. The slip lists the order's line items and addresses, and it follows your packing slip settings in the Shippo dashboard: layout, file type, whether prices show, and branding. The slip has one page per label on the order, or a single page if the order has no label yet.
+
+        Each request creates a new file and a new link. Use the link within 24 hours (`expires`) and request a new one after that. Anyone who has the link can open the file, so share it only with people who should see the order's details.
+
+        An order ID that does not exist or belongs to another account returns a 400 error with "Cannot find order", and so does a slip that cannot be generated. A malformed order ID returns an HTML 404 page instead of JSON.
+      operationId: GetPackingSlip
+      parameters:
+        - description: Object ID of the order
+          in: path
+          name: OrderId
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/ShippoApiVersionHeader'
+        - $ref: '#/components/parameters/ShippoAccountIdHeader'
+      responses:
+        '200':
+          $ref: '#/components/responses/packingSlipResponse'
+        '400':
+          $ref: '#/components/responses/badRequestResponse'
+      summary: Retrieve a packing slip for an order
+      tags:
+        - Orders
+      x-codeSamples:
+        - label: cURL
+          lang: cURL
+          source: |-
+            curl https://api.goshippo.com/orders/4f2bc588e4e5446cb3f9fdb7cd5e190b/packingslip/ \
+            -H "Authorization: ShippoToken <API_TOKEN>"
   /parcel-templates:
     get:
       description: |-
@@ -17868,6 +17900,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Order'
+    packingSlipResponse:
+      description: 'Packing slip'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PackingSlip'
     parcelResponse:
       description: 'Parcel'
       content:
@@ -19793,6 +19831,34 @@ components:
               items:
                 $ref: '#/components/schemas/Order'
               type: array
+    PackingSlip:
+      type: object
+      properties:
+        created:
+          description: Date and time the link was created, without a UTC offset.
+          example: '2026-12-14T16:00:03.490996'
+          type: string
+        expires:
+          description: Date and time until which to use the link (24 hours after `created`), without a UTC offset.
+          example: '2026-12-15T16:00:03.490998'
+          type: string
+        slip_url:
+          description: >-
+            Link to the packing slip file. The file type and layout follow your packing slip settings: a
+            letter-size PDF by default, or a 4x6 or 4x8 PDF, PNG or ZPL file. With the PNG or ZPL settings the
+            link can point to a ZIP file. Anyone who has the link can open the file. Request a new link after
+            `expires`.
+          example: 'https://deliver.goshippo.com/packingslip_002c28cb4c5661526c8c05f3f336a5ab.pdf'
+          type: string
+        warning:
+          description: Problems found while making the slip. Present only when there is at least one.
+          items:
+            type: string
+          type: array
+      required:
+        - created
+        - expires
+        - slip_url
     ParcelBase:
       properties:
         extra:
