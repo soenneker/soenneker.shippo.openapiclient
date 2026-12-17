@@ -2,7 +2,7 @@
   "descriptionHash": "6A9388085BE0849287ADCB52EFD5875D40EAB71E69952032C5109183310DE896748B1CDBC9E4EAA9A7313AAA04E8AAA0222695B218268DE041AD7C0B76B01DA6",
   "descriptionLocation": "../../fixed.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "ShippoOpenApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Soenneker.Shippo.OpenApiClient",
